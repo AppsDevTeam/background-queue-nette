@@ -29,6 +29,8 @@ class BackgroundQueueExtension extends CompilerExtension
 						'callback' => Expect::type('callable')->required(),
 						'queue' => Expect::string()->nullable(),
 						'priority' => Expect::int()->min(1)->nullable(),
+						// null = řídí se globální volbou clearParametersOnFinish
+						'clearParametersOnFinish' => Expect::bool()->nullable(),
 					])
 				),
 				'string'
@@ -57,6 +59,11 @@ class BackgroundQueueExtension extends CompilerExtension
 			// Kolik sekund musí být uzel leaderem (mtime leaderFile), než na něm konzumeři začnou - rezerva
 			// na zastavení konzumerů předchozího leadera.
 			'leaderStartDelay' => Expect::int(30)->min(0),
+			// Po kolika sekundách od vyřízení smaže background-queue:process dokončené (FINISHED, REDUNDANT)
+			// joby. 0 = nemazat. Viz README knihovny 2.6.
+			'finishedJobRetention' => Expect::int(0)->min(0),
+			// Po úspěšném dokončení vymazat parametry jobu (lze přebít u callbacku). Viz README knihovny 2.6.
+			'clearParametersOnFinish' => Expect::bool(false),
 			'logger'=> Expect::anyOf(Expect::type(\Nette\DI\Definitions\Statement::class),  Expect::type(\Nette\DI\Statement::class))->nullable(),
 			'onBeforeProcess' => Expect::type('callable')->nullable(),
 			'onError' => Expect::type('callable')->nullable(),
@@ -83,6 +90,7 @@ class BackgroundQueueExtension extends CompilerExtension
 					'callback' => $callbackData,
 					'queue' => null,
 					'priority' => null,
+					'clearParametersOnFinish' => null,
 				];
 			}
 		}

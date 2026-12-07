@@ -33,6 +33,7 @@ backgroundQueue:
 		sendEmail2: # možnost specifikace jiné fronty pro tento callback
 			callback: [@App\Model\Mailer, sendEmail]
 			queue: some_other_queue
+			clearParametersOnFinish: true # nepovinné, přebíjí globální volbu níže
 	notifyOnNumberOfAttempts: 5 # počet pokusů o zpracování záznamu před zalogováním
 	tempDir: %tempDir% # cesta pro uložení informace, že byla provedena aktualizace databázové struktury
 	locksDir: %locksDir% # cesta pro uložení zámku proti vícenásobnému spuštění commandů
@@ -44,6 +45,8 @@ backgroundQueue:
 	onError: [ADT\Utils\Guzzle, handleException]  # nepovinné
 	onAfterProcess: null # nepovinné
 	onProcessingGetMetadata: null # nepovinné
+	finishedJobRetention: 0 # nepovinné, po kolika sekundách od vyřízení background-queue:process smaže dokončené joby (0 = nemazat)
+	clearParametersOnFinish: false # nepovinné, po úspěšném dokončení vymazat parametry jobu (citlivá data), viz README adt/background-queue 2.6
 ```
 
 ### 1.3 Broker (optional)
