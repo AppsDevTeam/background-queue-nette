@@ -63,6 +63,7 @@ class BackgroundQueueExtension extends CompilerExtension
 			'onAfterProcess' => Expect::type('callable')->nullable(),
 			'onProcessingGetMetadata' => Expect::type('callable')->nullable(),
 			'parametersFormat' => Expect::string()->nullable(),
+			'allowedParameterClasses' => Expect::listOf('string')->default([]),
 		]);
 	}
 
