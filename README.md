@@ -35,7 +35,7 @@ backgroundQueue:
 			queue: some_other_queue
 			clearParametersOnFinish: true # nepovinné, přebíjí globální volbu níže
 	notifyOnNumberOfAttempts: 5 # počet pokusů o zpracování záznamu před zalogováním
-	tempDir: %tempDir% # cesta pro uložení informace, že byla provedena aktualizace databázové struktury
+	tempDir: %tempDir%
 	locksDir: %locksDir% # cesta pro uložení zámku proti vícenásobnému spuštění commandů
 	connection: %database% # parametry predavane do Doctrine\Dbal\Connection
 	queue: %backgroundQueue.queue% # název fronty, do které se ukládají a ze které se vybírají záznamy
@@ -48,6 +48,8 @@ backgroundQueue:
 	finishedJobRetention: 0 # nepovinné, po kolika sekundách od vyřízení background-queue:process smaže dokončené joby (0 = nemazat)
 	clearParametersOnFinish: false # nepovinné, po úspěšném dokončení vymazat parametry jobu (citlivá data), viz README adt/background-queue 2.6
 ```
+
+Tabulku fronty zakládá a mění knihovna, ne projekt. S Doctrine ORM (Nettrine) extension sama zaregistruje `ADT\BackgroundQueue\Doctrine\SchemaSubscriber`: tabulky fronty jsou pak ve schématu entit a jejich vznik i změny po aktualizaci knihovny vygeneruje `migrations:diff` jako běžnou migraci (projekt tabulku z diffu nevylučuje). Entita namapovaná na tabulku fronty schéma shodí. Bez ORM nebo s frontou v jiné databázi než entity spouštějte po aktualizaci knihovny `background-queue:update-schema`. Viz README adt/background-queue 1.2.
 
 ### 1.3 Broker (optional)
 
