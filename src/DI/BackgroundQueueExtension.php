@@ -3,6 +3,7 @@
 namespace ADT\BackgroundQueueNette\DI;
 
 use ADT\BackgroundQueue\BackgroundQueue;
+use ADT\BackgroundQueue\Broker\Dbal\Producer as DbalProducer;
 use ADT\BackgroundQueue\Console\ClearFinishedCommand;
 use ADT\BackgroundQueue\Console\ConsumeCommand;
 use ADT\BackgroundQueue\Console\MonitorCommand;
@@ -10,6 +11,8 @@ use ADT\BackgroundQueue\Console\ProcessCommand;
 use ADT\BackgroundQueue\Console\ReloadConsumersCommand;
 use ADT\BackgroundQueue\Console\ShutdownConsumersCommand;
 use ADT\BackgroundQueue\Console\UpdateSchemaCommand;
+use ADT\BackgroundQueue\Doctrine\SchemaSubscriber;
+use Doctrine\ORM\Tools\ToolEvents;
 use Nette\DI\CompilerExtension;
 use Nette\Schema\Expect;
 use Nette\Schema\Processor;
@@ -135,6 +138,30 @@ class BackgroundQueueExtension extends CompilerExtension
 
 		foreach ($defs as $_def) {
 			$_def->addSetup('setLocksDir', [$config['locksDir']]);
+		}
+
+		// Tabulky fronty ve schématu entit - jejich změny chodí migracemi projektu. Nettrine přidá službu typu
+		// EventSubscriber do event manageru ORM sám.
+		if (class_exists(ToolEvents::class)) {
+			$builder->addDefinition($this->prefix('schemaSubscriber'))
+				->setFactory(SchemaSubscriber::class, ['@' . $this->prefix('service')])
+				->setAutowired(false);
+		}
+	}
+
+	public function beforeCompile(): void
+	{
+		$builder = $this->getContainerBuilder();
+		$producer = $this->config['producer'] ?? null;
+		if (!$builder->hasDefinition($this->prefix('schemaSubscriber')) || !is_string($producer) || !str_starts_with($producer, '@')) {
+			return;
+		}
+
+		$name = substr($producer, 1);
+		$name = $builder->hasDefinition($name) ? $name : $builder->getByType($name);
+		$type = $name !== null ? $builder->getDefinition($name)->getType() : null;
+		if ($type !== null && is_a($type, DbalProducer::class, true)) {
+			$builder->getDefinition($this->prefix('schemaSubscriber'))->setArgument('withControlTable', true);
 		}
 	}
 
