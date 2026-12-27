@@ -10,7 +10,6 @@ use ADT\BackgroundQueue\Console\MonitorCommand;
 use ADT\BackgroundQueue\Console\ProcessCommand;
 use ADT\BackgroundQueue\Console\ReloadConsumersCommand;
 use ADT\BackgroundQueue\Console\ShutdownConsumersCommand;
-use ADT\BackgroundQueue\Console\UpdateSchemaCommand;
 use ADT\BackgroundQueue\Doctrine\SchemaSubscriber;
 use Doctrine\ORM\Tools\ToolEvents;
 use Nette\DI\CompilerExtension;
@@ -127,10 +126,6 @@ class BackgroundQueueExtension extends CompilerExtension
 				->setFactory(ShutdownConsumersCommand::class)
 				->setAutowired(false);
 		}
-
-		$defs[] = $builder->addDefinition($this->prefix('updateSchemaCommand'))
-			->setFactory(UpdateSchemaCommand::class)
-			->setAutowired(false);
 
 		$defs[] = $builder->addDefinition($this->prefix('monitorCommand'))
 			->setFactory(MonitorCommand::class)

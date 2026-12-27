@@ -49,7 +49,7 @@ backgroundQueue:
 	clearParametersOnFinish: false # nepovinné, po úspěšném dokončení vymazat parametry jobu (citlivá data), viz README adt/background-queue 2.6
 ```
 
-Tabulku fronty zakládá a mění knihovna, ne projekt. S Doctrine ORM (Nettrine) extension sama zaregistruje `ADT\BackgroundQueue\Doctrine\SchemaSubscriber`: tabulky fronty jsou pak ve schématu entit a jejich vznik i změny po aktualizaci knihovny vygeneruje `migrations:diff` jako běžnou migraci (projekt tabulku z diffu nevylučuje). Entita namapovaná na tabulku fronty schéma shodí. Bez ORM nebo s frontou v jiné databázi než entity spouštějte po aktualizaci knihovny `background-queue:update-schema`. Viz README adt/background-queue 1.2.
+Tabulku fronty definuje knihovna, ne projekt. S Doctrine ORM (Nettrine) extension sama zaregistruje `ADT\BackgroundQueue\Doctrine\SchemaSubscriber`: tabulky fronty jsou pak ve schématu entit a jejich vznik i změny po aktualizaci knihovny vygeneruje `migrations:diff` jako běžnou migraci (projekt tabulku z diffu nevylučuje). Entita namapovaná na tabulku fronty schéma shodí. Bez ORM nebo s frontou v jiné databázi než entity ji zakládá a mění vlastní migrace projektu nad tou databází, definici dává `BackgroundQueue::addTableToSchema()`; command `background-queue:update-schema` od verze 3.8 není. Viz README adt/background-queue 1.2.
 
 ### 1.3 Broker (optional)
 
